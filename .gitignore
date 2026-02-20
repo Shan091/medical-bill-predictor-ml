@@ -1,0 +1,14 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual Environments (DO NOT PUSH THIS!)
+.venv/
+venv/
+env/
+
+# Django Database (Keep your local data private)
+db.sqlite3
+
+# OS generated files
+.DS_Store
