@@ -126,6 +126,10 @@
     </style>
 </head>
 <body>
+    <div style="max-width: 800px; margin: 20px auto; display: flex; justify-content: flex-end; gap: 10px;">
+        <a href="{% url 'dashboard' %}" style="text-decoration: none; color: #0071e3; font-weight: 500;">📊 My Dashboard</a>
+        <a href="{% url 'logout' %}" style="text-decoration: none; color: #ff3b30; font-weight: 500; margin-left: 15px;">Log Out</a>
+    </div>
 
     <div class="container">
         <h2>Predict Your Bill 🩺</h2>

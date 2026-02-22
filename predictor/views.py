@@ -5,13 +5,17 @@ import pandas as pd
 import os
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.contrib.auth.decorators import login_required
+from .models import PatientRecord 
+from django.shortcuts import render, redirect, get_object_or_404
 
-# 1. IMPORT YOUR NEW DATABASE MODEL HERE
+
 from .models import PatientRecord 
 
 MODEL_PATH = os.path.join(settings.BASE_DIR, 'predictor', 'final_insurance_model.keras')
 model = tf.keras.models.load_model(MODEL_PATH)
 
+@login_required
 def predict_bill(request):
     predicted_bill = None
 
@@ -86,3 +90,20 @@ def register_user(request):
         form = UserCreationForm()
 
     return render(request, 'register.html', {'form': form})
+
+
+
+@login_required
+def user_dashboard(request):
+    my_records = PatientRecord.objects.filter(user=request.user).order_by('-created_at')
+
+    return render(request, 'dashboard.html', {'records': my_records})
+
+
+
+@login_required
+def delete_prediction(request, record_id):
+    record = get_object_or_404(PatientRecord, id=record_id, user=request.user)
+    record.delete()
+
+    return redirect('dashboard')
