@@ -8,6 +8,8 @@ from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from .models import PatientRecord 
 from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
+from django.contrib.auth.forms import UserCreationForm
 
 
 from .models import PatientRecord 
@@ -58,38 +60,18 @@ def predict_bill(request):
 
     return render(request, 'index.html', {'prediction': predicted_bill})
 
-
 def register_user(request):
-    if request.method == 'POST' :
-
+    if request.method == 'POST':
         form = UserCreationForm(request.POST)
 
         if form.is_valid():
             form.save()
             return redirect('login')
-
-
     else:
-        form = UserCreationForm()
-
-
-from django.shortcuts import render, redirect
-from django.contrib.auth.forms import UserCreationForm
-
-def register_user(request):
-    if request.method == 'POST':
-        # 1. Pass the submitted data directly to the form
-        form = UserCreationForm(request.POST)
-        
-        # 2. Django automatically checks if the username is taken and passwords match
-        if form.is_valid():
-            form.save() # This creates the user AND encrypts the password!
-            return redirect('login') # Send them to the login page after success
-    else:
-        # If they are just clicking the link to visit the page, give them an empty form
         form = UserCreationForm()
 
     return render(request, 'register.html', {'form': form})
+
 
 
 
@@ -107,3 +89,48 @@ def delete_prediction(request, record_id):
     record.delete()
 
     return redirect('dashboard')
+
+
+@login_required
+def edit_prediction(request, record_id):
+    # 1. Find the exact record to edit
+    record = get_object_or_404(PatientRecord, id=record_id, user=request.user)
+
+    if request.method == 'POST':
+        record.age = int(request.POST.get('age'))
+        record.bmi = float(request.POST.get('bmi'))
+        record.children = int(request.POST.get('children'))
+        record.sex = request.POST.get('sex')
+        record.smoker = request.POST.get('smoker')
+        record.region = request.POST.get('region')
+
+        patiant_data = {
+            'age' : [record.age],
+            'bmi' : [record.bmi],
+            'children' : [record.children],
+            'sex_male': [1 if record.sex == 'male' else 0],
+            'smoker_yes': [1 if record.smoker == 'yes' else 0],
+            'region_northwest': [1 if record.region == 'northwest' else 0],
+            'region_southeast': [1 if record.region == 'southeast' else 0],
+            'region_southwest': [1 if record.region == 'southwest' else 0]
+        }
+
+        new_patient_df = pd.DataFrame(patiant_data)
+        log_prediction = model.predict(new_patient_df, verbose=0)
+        dollar_prediction = np.exp(log_prediction[0][0])
+        
+        record.predicted_bill = dollar_prediction
+        record.save()
+        
+        return redirect('dashboard')
+
+    return render(request, 'edit.html', {'record': record})
+
+
+def landing_page(request):
+
+    if request.user.is_authenticated:
+        return redirect('predict')
+    
+
+    return render(request, 'landing.html')
