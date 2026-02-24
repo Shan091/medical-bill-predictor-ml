@@ -39,9 +39,46 @@ Before you begin, ensure you have the following installed on your local machine:
 
 ## ⚙️ Installation
 
-Follow these steps to download the code and run the application.
+1. **Clone the Repository**
 
-**1. Clone the repository**
-```bash
-git clone [https://github.com/Shan091/medical-bill-predictor-ml.git](https://github.com/Shan091/medical-bill-predictor-ml.git)
-cd medical-bill-predictor-ml
+   ```bash
+   git clone [https://github.com/Shan091/medical-bill-predictor-ml.git](https://github.com/Shan091/medical-bill-predictor-ml.git)
+   cd medical-bill-predictor-ml
+
+
+2. **Set up Virtual Environment**
+
+    '''bash
+    python -m venv .venv
+    # On Windows: .venv\Scripts\activate
+    # On macOS/Linux: source .venv/bin/activate
+
+3. **Install Dependencies**
+
+    '''bash
+    pip install django pandas numpy tensorflow python-dotenv
+
+4. **Environment Variables**
+
+    '''bash
+    SECRET_KEY=your-secure-django-secret-key-here
+    DEBUG=True
+
+5. **Initialize Database & Admin**
+
+    '''bash
+    python manage.py migrate
+    python manage.py createsuperuser
+
+6. **Run the Development Server**
+
+    '''bash
+    python manage.py runserver
+
+Navigate to http://127.0.0.1:8000/ in your browser to start predicting!
+
+
+
+
+
+    
