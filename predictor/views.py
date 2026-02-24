@@ -10,12 +10,10 @@ from .models import PatientRecord
 from django.shortcuts import render, redirect, get_object_or_404
 from django.shortcuts import render, redirect
 from django.contrib.auth.forms import UserCreationForm
-
-
+from .apps import PredictorConfig
 from .models import PatientRecord 
 
-MODEL_PATH = os.path.join(settings.BASE_DIR, 'predictor', 'final_insurance_model.keras')
-model = tf.keras.models.load_model(MODEL_PATH)
+
 
 @login_required
 def predict_bill(request):
@@ -41,7 +39,7 @@ def predict_bill(request):
         }
         
         new_patient_df = pd.DataFrame(patient_data)
-        log_prediction = model.predict(new_patient_df, verbose=0)
+        log_prediction = PredictorConfig.model.predict(new_patient_df, verbose=0)
         dollar_prediction = np.exp(log_prediction[0][0])
         
         
