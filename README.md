@@ -43,7 +43,8 @@ Before you begin, ensure you have the following installed on your local machine:
 
    ```bash
    git clone [https://github.com/Shan091/medical-bill-predictor-ml.git](https://github.com/Shan091/medical-bill-predictor-ml.git)
-   cd medical-bill-predictor-ml ```
+   cd medical-bill-predictor-ml 
+   ```
 
 
 2. **Set up Virtual Environment**
