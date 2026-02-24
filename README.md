@@ -5,16 +5,21 @@ An end-to-end Machine Learning web application that predicts individual medical 
 This project encompasses the entire data science lifecycle: from exploratory data analysis and mathematical preprocessing to hyperparameter tuning a Deep Neural Network, and finally deploying the model via a full-stack Django web interface.
 
 ## 🌟 Features
-* **Real-time Predictions:** Users can input patient data via a clean, UI and instantly receive a predicted medical bill.
+* **Real-time Predictions:** Users can input patient data via a clean UI and instantly receive a predicted medical bill.
 * **Optimized Deep Learning Model:** Powered by a deeply tuned TensorFlow/Keras Neural Network.
 * **Persistent Database:** All predictions are securely saved to a backend SQLite database using Django's ORM for historical tracking.
-* **Admin Dashboard:** Includes a secure backend dashboard for administrators to view and manage prediction records.
+* **Full CRUD Functionality:** Users can view, edit, recalculate, and delete their past prediction records.
+* **Secure Authentication:** Features full user registration, login, and secure POST-based logout routing.
 
 ## 🛠️ Tech Stack
 * **Machine Learning:** Python, TensorFlow/Keras, Scikit-Learn, Pandas, NumPy
 * **Backend:** Django (Python)
-* **Frontend:** HTML5, CSS3 
+* **Frontend:** HTML5, CSS3 (Custom Apple-inspired UI)
 * **Database:** SQLite
+* **Security:** python-dotenv for environment variable management
+
+## 📊 Dataset
+The model was trained on the **Medical Cost Personal Datasets** (available on Kaggle). It contains 1,338 records of patient demographics (age, sex, BMI, children, smoking status, region) mapped to their billed medical expenses.
 
 ## 🧠 Under the Hood: The Machine Learning Pipeline
 This model was specifically engineered to handle right-skewed medical cost data and extreme outliers (e.g., the compounding cost of smoking + high BMI).
@@ -26,11 +31,17 @@ This model was specifically engineered to handle right-skewed medical cost data 
 
 ---
 
+## 📋 Prerequisites
+Before you begin, ensure you have the following installed on your local machine:
+* Python 3.8+
+* Git
+* A modern web browser
+
 ## ⚙️ Installation
 
-Follow these steps to download the code and install the necessary tools on your machine.
+Follow these steps to download the code and run the application.
 
 **1. Clone the repository**
 ```bash
-git clone [https://github.com/YOUR-USERNAME/medical-bill-predictor-ml.git](https://github.com/YOUR-USERNAME/medical-bill-predictor-ml.git)
+git clone [https://github.com/Shan091/medical-bill-predictor-ml.git](https://github.com/Shan091/medical-bill-predictor-ml.git)
 cd medical-bill-predictor-ml
