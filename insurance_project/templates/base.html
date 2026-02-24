@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Medical Bill Predictor{% endblock %}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f5f5f7; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #1d1d1f;
+            /* NEW: Added padding so the card doesn't hit the absolute top/bottom on small screens */
+            padding: 80px 20px 40px; 
+            box-sizing: border-box;
+        }
+
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            /* TIGHTENED: Reduced padding from 40px to 30px */
+            padding: 30px; 
+            border-radius: 20px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+            box-sizing: border-box;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 0;
+            /* TIGHTENED: Reduced margin */
+            margin-bottom: 20px; 
+            letter-spacing: -0.022em;
+        }
+
+        .form-group {
+            margin-bottom: 15px; 
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #86868b; 
+        }
+
+        input[type="number"], 
+        select {
+            width: 100%;
+            padding: 12px 14px; 
+            font-size: 15px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            background-color: #f5f5f7;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            color: #1d1d1f;
+            -webkit-appearance: none; 
+            appearance: none;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2386868b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat, repeat;
+            background-position: right 14px top 50%, 0 0;
+            background-size: 10px auto, 100%;
+        }
+
+        input[type="number"]:focus, 
+        select:focus {
+            outline: none;
+            border-color: #0071e3; 
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.1); 
+        }
+
+        .submit-btn {
+            width: 100%;
+            background-color: #0071e3; 
+            color: white;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .submit-btn:hover {
+            background-color: #0077ED;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98); 
+        }
+
+        .result-box {
+            margin-top: 18px; 
+            padding: 16px; 
+            background-color: #f2fbf5; /* Soft green */
+            border: 1px solid #d4f0df;
+            border-radius: 12px;
+            text-align: center;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .result-box h3 {
+            color: #1a7f37; /* Clean green text */
+            margin: 0;
+            font-size: 18px; 
+            font-weight: 600;
+        }
+        
+        /* NAVIGATION STYLING */
+        .top-nav {
+            position: absolute; 
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: flex-end; 
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 20px; 
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-dashboard {
+            color: #0071e3;
+            background-color: rgba(0, 113, 227, 0.08);
+        }
+
+        .nav-link-dashboard:hover {
+            background-color: rgba(0, 113, 227, 0.15);
+        }
+
+        .nav-link-logout {
+            color: #ff3b30;
+            background-color: rgba(255, 59, 48, 0.08);
+        }
+
+        .nav-link-logout:hover {
+            background-color: rgba(255, 59, 48, 0.15);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    {% if user.is_authenticated %}
+    <div class="top-nav">
+        {% if request.resolver_match.url_name == 'dashboard' %}
+            <a href="{% url 'predict' %}" class="nav-link nav-link-dashboard">➕ New Prediction</a>
+        {% else %}
+            <a href="{% url 'dashboard' %}" class="nav-link nav-link-dashboard">📊 My Dashboard</a>
+        {% endif %}
+        
+        <form method="POST" action="{% url 'logout' %}" style="margin: 0; display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="nav-link nav-link-logout" style="border: none; cursor: pointer; font-family: inherit; font-size: 14px;">Log Out</button>
+        </form>
+    </div>
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+
+</body>
+</html>

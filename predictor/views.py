@@ -114,7 +114,7 @@ def edit_prediction(request, record_id):
         }
 
         new_patient_df = pd.DataFrame(patiant_data)
-        log_prediction = model.predict(new_patient_df, verbose=0)
+        log_prediction = PredictorConfig.model.predict(new_patient_df, verbose=0)
         dollar_prediction = np.exp(log_prediction[0][0])
         
         record.predicted_bill = dollar_prediction
