@@ -119,5 +119,7 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
-LOGIN_REDIRECT_URL = 'predict'
+# Custom Auth Routing
 LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'predict'
+LOGOUT_REDIRECT_URL = 'login'
