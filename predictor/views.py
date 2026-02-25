@@ -58,18 +58,6 @@ def predict_bill(request):
 
     return render(request, 'index.html', {'prediction': predicted_bill})
 
-def register_user(request):
-    if request.method == 'POST':
-        form = UserCreationForm(request.POST)
-
-        if form.is_valid():
-            form.save()
-            return redirect('login')
-    else:
-        form = UserCreationForm()
-
-    return render(request, 'register.html', {'form': form})
-
 
 
 
