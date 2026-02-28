@@ -120,3 +120,54 @@ def landing_page(request):
     
 
     return render(request, 'landing.html')
+
+
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+import numpy as np
+import pandas as pd
+# Assuming your Keras model is already loaded at the top of this file
+
+@api_view(['POST'])
+def predict_bill_api(request):
+    """
+    Receives JSON data from React, runs the Keras model, and returns the predicted cost.
+    """
+    data = request.data
+    
+    try:
+        age = float(data.get('age', 0))
+        bmi = float(data.get('bmi', 0.0))
+        children = int(data.get('children', 0))
+        smoker = data.get('smoker', 'no')
+        sex = data.get('sex', 'male')
+        region = data.get('region', 'southwest')
+
+        patient_data = {
+            'age': [age],
+            'bmi': [bmi],
+            'children': [children],
+            'sex_male': [1 if sex == 'male' else 0],
+            'smoker_yes': [1 if smoker == 'yes' else 0],
+            'region_northwest': [1 if region == 'northwest' else 0],
+            'region_southeast': [1 if region == 'southeast' else 0],
+            'region_southwest': [1 if region == 'southwest' else 0]
+        }
+
+        new_patient_df = pd.DataFrame(patient_data)
+        log_prediction = PredictorConfig.model.predict(new_patient_df, verbose=0)
+        dollar_prediction = np.exp(log_prediction[0][0])
+
+        final_cost = dollar_prediction
+
+        return Response({
+            "status": "success",
+            "predicted_cost": round(final_cost, 2)
+        }, status=200)
+
+    except Exception as e:
+        return Response({
+            "status": "error",
+            "message": f"Prediction failed: {str(e)}"
+        }, status=400)
