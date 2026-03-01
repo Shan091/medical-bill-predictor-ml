@@ -41,9 +41,11 @@ INSTALLED_APPS = [
     'rest_framework',
     'predictor',
     'accounts',
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -124,3 +126,8 @@ STATIC_URL = "static/"
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'predict'
 LOGOUT_REDIRECT_URL = 'login'
+
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+]
