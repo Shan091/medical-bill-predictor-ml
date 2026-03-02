@@ -14,75 +14,80 @@ from .apps import PredictorConfig
 from .models import PatientRecord 
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import permission_classes
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
 
-
-@login_required
-def user_dashboard(request):
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def dashboard_api(request):
+    """Fetches all records for the logged-in user and returns them as JSON."""
     my_records = PatientRecord.objects.filter(user=request.user).order_by('-created_at')
+    
+    records_list = []
+    for record in my_records:
+        records_list.append({
+            'id': record.id,
+            'age': record.age,
+            'bmi': record.bmi,
+            'children': record.children,
+            'sex': record.sex,
+            'smoker': record.smoker,
+            'region': record.region,
+            'predicted_bill': record.predicted_bill,
+            'created_at': record.created_at.strftime("%b %d, %Y") # Formats date nicely
+        })
 
-    return render(request, 'dashboard.html', {'records': my_records})
+    return Response({"status": "success", "records": records_list})
 
 
-
-@login_required
-def delete_prediction(request, record_id):
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def delete_prediction_api(request, record_id):
+    """Deletes a specific record."""
     record = get_object_or_404(PatientRecord, id=record_id, user=request.user)
     record.delete()
 
-    return redirect('dashboard')
+    return Response({"status": "success", "message": "Record deleted successfully."})
 
 
-@login_required
-def edit_prediction(request, record_id):
-    # 1. Find the exact record to edit
+@api_view(['PUT'])
+@permission_classes([IsAuthenticated])
+def edit_prediction_api(request, record_id):
+    """Updates a record, runs the ML model again, and saves the new prediction."""
     record = get_object_or_404(PatientRecord, id=record_id, user=request.user)
 
-    if request.method == 'POST':
-        record.age = int(request.POST.get('age'))
-        record.bmi = float(request.POST.get('bmi'))
-        record.children = int(request.POST.get('children'))
-        record.sex = request.POST.get('sex')
-        record.smoker = request.POST.get('smoker')
-        record.region = request.POST.get('region')
+    record.age = int(request.data.get('age'))
+    record.bmi = float(request.data.get('bmi'))
+    record.children = int(request.data.get('children'))
+    record.sex = request.data.get('sex')
+    record.smoker = request.data.get('smoker')
+    record.region = request.data.get('region')
 
-        patiant_data = {
-            'age' : [record.age],
-            'bmi' : [record.bmi],
-            'children' : [record.children],
-            'sex_male': [1 if record.sex == 'male' else 0],
-            'smoker_yes': [1 if record.smoker == 'yes' else 0],
-            'region_northwest': [1 if record.region == 'northwest' else 0],
-            'region_southeast': [1 if record.region == 'southeast' else 0],
-            'region_southwest': [1 if record.region == 'southwest' else 0]
-        }
+    patient_data = {
+        'age' : [record.age],
+        'bmi' : [record.bmi],
+        'children' : [record.children],
+        'sex_male': [1 if record.sex == 'male' else 0],
+        'smoker_yes': [1 if record.smoker == 'yes' else 0],
+        'region_northwest': [1 if record.region == 'northwest' else 0],
+        'region_southeast': [1 if record.region == 'southeast' else 0],
+        'region_southwest': [1 if record.region == 'southwest' else 0]
+    }
 
-        new_patient_df = pd.DataFrame(patiant_data)
-        log_prediction = PredictorConfig.model.predict(new_patient_df, verbose=0)
-        dollar_prediction = np.exp(log_prediction[0][0])
-        
-        record.predicted_bill = dollar_prediction
-        record.save()
-        
-        return redirect('dashboard')
-
-    return render(request, 'edit.html', {'record': record})
-
-
-def landing_page(request):
-
-    if request.user.is_authenticated:
-        return redirect('predict')
+    new_patient_df = pd.DataFrame(patient_data)
+    log_prediction = PredictorConfig.model.predict(new_patient_df, verbose=0)
+    dollar_prediction = np.exp(log_prediction[0][0])
     
-
-    return render(request, 'landing.html')
-
-
-
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
-import numpy as np
-import pandas as pd
-# Assuming your Keras model is already loaded at the top of this file
+    record.predicted_bill = dollar_prediction
+    record.save()
+    
+    return Response({
+        "status": "success", 
+        "message": "Record updated successfully.",
+        "new_prediction": float(dollar_prediction)
+    })
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])

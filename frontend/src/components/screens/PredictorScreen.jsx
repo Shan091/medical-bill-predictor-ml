@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import './PredictorScreen.css'
-import { useNavigate } from 'react-router-dom' 
+import './PredictorScreen.css' 
+import { useNavigate, Link } from 'react-router-dom'
 
 function PredictorScreen() {
   const [formData, setFormData] = useState({
@@ -70,6 +70,9 @@ function PredictorScreen() {
       <div className="predictor-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
           <h2 style={{ margin: 0 }}>Medical Bill Predictor 🩺</h2>
+          <Link to="/dashboard" style={{ marginRight: '15px', color: '#007aff', textDecoration: 'none', fontWeight: '600' }}>
+              View History
+            </Link>
           <button 
             onClick={handleLogout} 
             style={{ background: 'none', border: 'none', color: '#e3342f', cursor: 'pointer', fontWeight: '600' }}

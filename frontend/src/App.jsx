@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import LoginScreen from './components/screens/LoginScreen'
 import RegisterScreen from './components/screens/RegisterScreen'
 import PredictorScreen from './components/screens/PredictorScreen'
+import DashboardScreen from './components/screens/DashboardScreen'
 
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem('token')
@@ -27,6 +28,13 @@ function App() {
             </ProtectedRoute>
           } 
         />
+        <Route
+        path="/dashboard" 
+        element={
+        <ProtectedRoute>
+          <DashboardScreen />
+        </ProtectedRoute>
+      } />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
