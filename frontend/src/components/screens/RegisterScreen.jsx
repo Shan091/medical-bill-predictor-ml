@@ -27,7 +27,7 @@ function RegisterScreen() {
       if (data.status === 'success') {
         // Save the newly minted token and teleport to the app
         localStorage.setItem('token', data.token)
-        navigate('/')
+        navigate('/predict')
       } else {
         setError(data.message)
       }

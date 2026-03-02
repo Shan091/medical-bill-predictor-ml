@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import './DashboardScreen.css'
 
 function DashboardScreen() {
   const [records, setRecords] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     fetchRecords()
@@ -57,7 +59,7 @@ function DashboardScreen() {
     <div className="dashboard-container">
       <div className="dashboard-header">
         <h2>Your Prediction History</h2>
-        <Link to="/" className="nav-btn">← Back to Predictor</Link>
+        <Link to="/predict" className="nav-btn">← Back to Predictor</Link>
       </div>
 
       {error && <div className="error-message" style={{marginBottom: '20px'}}>{error}</div>}
@@ -91,8 +93,12 @@ function DashboardScreen() {
                   <td>{record.region}</td>
                   <td className="amount-cell">${record.predicted_bill.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                   <td>
-                    {/* We will wire up Edit next! */}
-                    <button className="action-btn edit-btn" onClick={() => alert('Edit coming next!')}>Edit</button>
+                    <button 
+                      className="action-btn edit-btn" 
+                      onClick={() => navigate('/edit', { state: { record: record } })}
+                    >
+                      Edit
+                    </button>
                     <button className="action-btn delete-btn" onClick={() => handleDelete(record.id)}>Delete</button>
                   </td>
                 </tr>

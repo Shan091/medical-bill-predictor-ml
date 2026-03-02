@@ -28,7 +28,7 @@ function LoginScreen() {
         // 1. Save the VIP wristband to the browser's permanent memory
         localStorage.setItem('token', data.token)
         // 2. Teleport the user to the main app
-        navigate('/')
+        navigate('/predict')
       } else {
         setError(data.message)
       }

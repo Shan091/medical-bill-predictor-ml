@@ -3,6 +3,9 @@ import LoginScreen from './components/screens/LoginScreen'
 import RegisterScreen from './components/screens/RegisterScreen'
 import PredictorScreen from './components/screens/PredictorScreen'
 import DashboardScreen from './components/screens/DashboardScreen'
+import EditScreen from './components/screens/EditScreen'
+import LandingScreen from './components/screens/LandingScreen'
+
 
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem('token')
@@ -20,8 +23,9 @@ function App() {
       <Routes>
         <Route path="/login" element={<LoginScreen />} />
         <Route path="/register" element={<RegisterScreen />} />
+        <Route path="/" element={<LandingScreen />} />
         <Route 
-          path="/" 
+          path="/predict" 
           element={
             <ProtectedRoute>
               <PredictorScreen />
@@ -29,12 +33,21 @@ function App() {
           } 
         />
         <Route
-        path="/dashboard" 
-        element={
-        <ProtectedRoute>
-          <DashboardScreen />
-        </ProtectedRoute>
-      } />
+          path="/dashboard" 
+          element={
+          <ProtectedRoute>
+            <DashboardScreen />
+          </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/edit" 
+          element={
+          <ProtectedRoute>
+            <EditScreen />
+            </ProtectedRoute>
+          } 
+        />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
