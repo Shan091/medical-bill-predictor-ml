@@ -15,3 +15,21 @@ class PatientRecord(models.Model):
 
     def __str__(self):
         return f"{self.age}yo {self.sex} - Predicted: ${self.predicted_bill:,.2f}"
+    
+
+class PredictionHistory(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    
+    age = models.IntegerField()
+    bmi = models.FloatField()
+    children = models.IntegerField()
+    smoker = models.CharField(max_length=10)
+    sex = models.CharField(max_length=10)
+    region = models.CharField(max_length=20)
+    
+    predicted_cost = models.FloatField()
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - ${self.predicted_cost}"

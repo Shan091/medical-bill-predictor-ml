@@ -12,53 +12,8 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.forms import UserCreationForm
 from .apps import PredictorConfig
 from .models import PatientRecord 
-
-
-
-@login_required
-def predict_bill(request):
-    predicted_bill = None
-
-    if request.method == 'POST':
-        age = float(request.POST.get('age'))
-        bmi = float(request.POST.get('bmi'))
-        children = float(request.POST.get('children'))
-        sex = request.POST.get('sex')
-        smoker = request.POST.get('smoker')
-        region = request.POST.get('region')
-
-        patient_data = {
-            'age': [age],
-            'bmi': [bmi],
-            'children': [children],
-            'sex_male': [1 if sex == 'male' else 0],
-            'smoker_yes': [1 if smoker == 'yes' else 0],
-            'region_northwest': [1 if region == 'northwest' else 0],
-            'region_southeast': [1 if region == 'southeast' else 0],
-            'region_southwest': [1 if region == 'southwest' else 0]
-        }
-        
-        new_patient_df = pd.DataFrame(patient_data)
-        log_prediction = PredictorConfig.model.predict(new_patient_df, verbose=0)
-        dollar_prediction = np.exp(log_prediction[0][0])
-        
-        
-        PatientRecord.objects.create(
-            user=request.user if request.user.is_authenticated else None,
-            age=age,
-            bmi=bmi,
-            children=children,
-            sex=sex,
-            smoker=smoker,
-            region=region,
-            predicted_bill=dollar_prediction
-        )
-        
-        predicted_bill = f"{dollar_prediction:,.2f}"
-
-    return render(request, 'index.html', {'prediction': predicted_bill})
-
-
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import permission_classes
 
 
 @login_required
@@ -130,6 +85,7 @@ import pandas as pd
 # Assuming your Keras model is already loaded at the top of this file
 
 @api_view(['POST'])
+@permission_classes([IsAuthenticated])
 def predict_bill_api(request):
     """
     Receives JSON data from React, runs the Keras model, and returns the predicted cost.

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './PredictorScreen.css'
+import { useNavigate } from 'react-router-dom' 
 
 function PredictorScreen() {
   const [formData, setFormData] = useState({
@@ -8,6 +9,29 @@ function PredictorScreen() {
   const [prediction, setPrediction] = useState(null)
   const [error, setError] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
+  const navigate = useNavigate() 
+
+  const handleLogout = async () => {
+    const token = localStorage.getItem('token')
+
+    if (token) {
+      try {
+        await fetch('http://127.0.0.1:8000/api/logout/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Token ${token}`
+          }
+        })
+      } catch (err) {
+        console.error("Failed to notify server of logout.")
+      }
+    }
+    
+    localStorage.removeItem('token')
+    navigate('/login')
+  }
+  
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
@@ -44,7 +68,15 @@ function PredictorScreen() {
   return (
     <div className="predictor-container">
       <div className="predictor-card">
-        <h2>Medical Bill Predictor 🩺</h2>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
+          <h2 style={{ margin: 0 }}>Medical Bill Predictor 🩺</h2>
+          <button 
+            onClick={handleLogout} 
+            style={{ background: 'none', border: 'none', color: '#e3342f', cursor: 'pointer', fontWeight: '600' }}
+          >
+            Sign Out
+          </button>
+        </div>
         
         <form onSubmit={handleSubmit}>
           
