@@ -12,9 +12,9 @@ This project encompasses the entire data science lifecycle: from exploratory dat
 * **Secure Authentication:** Features full user registration, login, and secure POST-based logout routing.
 
 ## 🛠️ Tech Stack
-* **Machine Learning:** Python, TensorFlow/Keras, Scikit-Learn, Pandas, NumPy
-* **Backend:** Django (Python)
-* **Frontend:** HTML5, CSS3 (Custom Apple-inspired UI)
+* **Machine Learning:** Python, TensorFlow/Keras, Pandas, NumPy
+* **Backend:** Django + Django REST Framework (token auth, JSON API)
+* **Frontend:** React 19 + Vite, plain CSS (custom Apple-inspired UI)
 * **Database:** SQLite
 * **Security:** python-dotenv for environment variable management
 
@@ -26,8 +26,25 @@ This model was specifically engineered to handle right-skewed medical cost data 
 
 1. **Data Preprocessing:** Implemented one-hot encoding for categorical variables (Region, Sex, Smoker) and applied a Normalization layer for numerical scaling.
 2. **Logarithmic Transformation:** Converted the target variable (cost in dollars) to a natural log scale (`np.log`) during training to stabilize variance and significantly improve the model's ability to learn extreme high-dollar outliers. Predictions are exponentially reversed (`np.exp`) for the user.
-3. **Hyperparameter Tuning:** Utilized Grid Search to find the optimal architecture (128-unit dense layers, 0.0001 learning rate, batch size of 16).
+3. **Hyperparameter Tuning:** Utilized Grid Search to find the optimal architecture (two hidden ReLU layers, 64 then 128 units, 0.0001 learning rate, batch size of 16).
 4. **Early Stopping:** Monitored validation loss to automatically halt training and restore the best weights, successfully preventing overfitting.
+
+The served model is a small feed-forward **regression** network — `8 features → Normalization → Dense(64, ReLU) → Dense(128, ReLU) → Dense(1, linear)`. It is not a classifier: it outputs a single continuous value (log-dollars), and the API converts it back with `np.exp`.
+
+## 🏋️ Training the Model
+
+The training script is included, so the committed `predictor/final_insurance_model.keras` can be reproduced from scratch:
+
+```bash
+# 1. Download insurance.csv from Kaggle and place it in data/
+# 2. Train (grid search over units / learning rate / batch size)
+python ml/train.py --data data/insurance.csv
+
+# Faster: train only the already-tuned configuration
+python ml/train.py --data data/insurance.csv --quick
+```
+
+The script writes `predictor/final_insurance_model.keras` and prints MAE / RMSE / R² in dollars. It builds the exact 8-column input row the API sends, so no view code changes are needed.
 
 ---
 
@@ -42,8 +59,8 @@ Before you begin, ensure you have the following installed on your local machine:
 1. **Clone the Repository**
 
    ```bash
-   git clone [https://github.com/Shan091/medical-bill-predictor-ml.git](https://github.com/Shan091/medical-bill-predictor-ml.git)
-   cd medical-bill-predictor-ml 
+   git clone https://github.com/Shan091/medical-bill-predictor-ml.git
+   cd medical-bill-predictor-ml
    ```
 
 
@@ -58,7 +75,7 @@ Before you begin, ensure you have the following installed on your local machine:
 3. **Install Dependencies**
 
     ```bash
-    pip install django pandas numpy tensorflow python-dotenv
+    pip install -r requirements.txt
     ```
 
 4. **Environment Variables**
@@ -75,13 +92,21 @@ Before you begin, ensure you have the following installed on your local machine:
     python manage.py createsuperuser
     ```
 
-6. **Run the Development Server**
+6. **Run the Backend**
 
     ```bash
     python manage.py runserver
     ```
 
-Navigate to http://127.0.0.1:8000/ in your browser to start predicting!
+7. **Run the Frontend**
+
+    ```bash
+    cd frontend
+    npm install
+    npm run dev
+    ```
+
+Open http://localhost:5173 in your browser, register an account, and start predicting. The React dev server calls the Django API at `http://127.0.0.1:8000`.
 
 
 
